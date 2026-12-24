@@ -1152,9 +1152,10 @@
     if (!pw || !ph) return;
     const dockTop = dockRow.getBoundingClientRect().top;
     const limit = (portrait ? dockTop : H) - 10;
+    const gap = state.selected && state.selected.type === 'orn' ? 3.2 : 1.95;
     const left = clamp(selAnchor.x - pw / 2, 8, Math.max(8, W - pw - 8));
-    let top = selAnchor.y + selAnchor.r * 1.9 + 12;
-    if (top + ph > limit) top = selAnchor.y - selAnchor.r * 1.9 - ph - 12;
+    let top = selAnchor.y + selAnchor.r * gap + 12;
+    if (top + ph > limit) top = selAnchor.y - selAnchor.r * gap - ph - 12;
     if (top < 8) top = Math.max(8, limit - ph);
     itemPanel.style.left = left + 'px';
     itemPanel.style.top = top + 'px';
@@ -2721,10 +2722,10 @@
     const ez = 1 - Math.exp(-dt * 9);
     for (let i = 0; i < ornaments.length; i++) {
       const o = ornaments[i];
-      const want = state.selected && state.selected.type === 'orn' && state.selected.index === i ? 2.15 : 1;
+      const want = state.selected && state.selected.type === 'orn' && state.selected.index === i ? 3.0 : 1;
       o.zoom += (want - o.zoom) * ez;
     }
-    const wantTop = state.selected && state.selected.type === 'topper' ? 1.38 : 1;
+    const wantTop = state.selected && state.selected.type === 'topper' ? 1.9 : 1;
     topperZoom += (wantTop - topperZoom) * ez;
     updateSparks(dt);
     updateSnow(dt);
