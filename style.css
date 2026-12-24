@@ -640,6 +640,219 @@ body.clean .side * {
   pointer-events: none !important;
 }
 
+.item-panel {
+  position: fixed;
+  z-index: 26;
+  width: min(86vw, 336px);
+  padding: 12px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 190, 235, 0.28);
+  background: rgba(15, 10, 34, 0.92);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  touch-action: auto;
+  animation: ipIn 0.22s ease;
+}
+
+.item-panel[hidden] {
+  display: none;
+}
+
+@keyframes ipIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.ip-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ip-preview {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1px solid rgba(255, 200, 240, 0.3);
+  background: radial-gradient(circle at 35% 30%, rgba(255, 230, 250, 0.25), rgba(120, 80, 200, 0.16));
+  box-shadow: 0 0 18px rgba(255, 160, 230, 0.25);
+}
+
+.ip-preview canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ip-preview .ip-top-sym {
+  font-size: 28px;
+  color: #ffd9f4;
+  text-shadow: 0 0 12px rgba(255, 140, 220, 0.8);
+}
+
+.ip-titles {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ip-titles strong {
+  font-size: 14px;
+  letter-spacing: 0.12em;
+  color: #ffe6f8;
+}
+
+.ip-titles span {
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  color: rgba(255, 215, 240, 0.62);
+}
+
+.ip-close {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffe6f8;
+  font: inherit;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.ip-body {
+  margin-top: 11px;
+}
+
+.emoji-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 4px;
+}
+
+.emoji-btn {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.05);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.emoji-btn:hover {
+  transform: scale(1.14);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.emoji-btn.on {
+  border-color: rgba(255, 150, 225, 0.85);
+  background: rgba(255, 140, 215, 0.22);
+  box-shadow: 0 0 12px rgba(255, 140, 220, 0.35);
+}
+
+.topper-opts {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+
+.topper-opt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 2px 6px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
+  color: #ecdcff;
+  font: inherit;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.topper-opt:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 170, 230, 0.45);
+}
+
+.topper-opt .to-sym {
+  font-size: 20px;
+  line-height: 1;
+  color: #ffd9f4;
+  text-shadow: 0 0 10px rgba(255, 140, 220, 0.7);
+}
+
+.topper-opt .to-nm {
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.topper-opt.on {
+  border-color: rgba(255, 150, 225, 0.9);
+  background: linear-gradient(135deg, rgba(255, 130, 210, 0.3), rgba(155, 105, 255, 0.3));
+  box-shadow: 0 0 14px rgba(255, 130, 215, 0.35);
+}
+
+.ip-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.ip-upload {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 190, 235, 0.3);
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffe6f8;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.ip-upload:hover {
+  background: rgba(255, 255, 255, 0.11);
+  border-color: rgba(255, 170, 230, 0.55);
+}
+
+.ip-upload input {
+  display: none;
+}
+
+.ip-done {
+  flex: 1 1 auto;
+  padding: 9px 12px;
+  font-size: 12px;
+}
+
 .modal {
   position: fixed;
   inset: 0;
@@ -989,5 +1202,14 @@ body.clean .side * {
   .album-grid {
     grid-template-columns: repeat(3, 1fr);
     gap: 8px;
+  }
+
+  .item-panel {
+    width: min(90vw, 336px);
+    padding: 11px;
+  }
+
+  .emoji-btn {
+    font-size: 17px;
   }
 }
