@@ -628,7 +628,7 @@
           const yy = yTop - droop * Math.pow(s, 1.45) * lenF + rand(-0.004, 0.004);
           pts.push(rr, a0 + rand(-0.015, 0.015), yy);
         }
-        branches.push({ pts, c: cIdx, alpha: rand(0.24, 0.46), main: true });
+        branches.push({ pts, c: cIdx, alpha: rand(0.12, 0.26), main: true });
         const twigCount = k < 0.25 ? 1 : 2;
         for (let w = 0; w < twigCount; w++) {
           const s0 = rand(0.28, 0.62);
@@ -644,7 +644,7 @@
             const yy = y0 - droop * Math.pow(s, 1.4) * (L2 / Math.max(0.05, L)) * 1.6 + rand(-0.004, 0.004);
             tpts.push(rr, aT + rand(-0.02, 0.02), yy);
           }
-          branches.push({ pts: tpts, c: cIdx, alpha: rand(0.14, 0.3), main: false });
+          branches.push({ pts: tpts, c: cIdx, alpha: rand(0.07, 0.16), main: false });
           const nTw = Math.max(1, Math.round(4 * particleMul));
           for (let j = 0; j < nTw; j++) {
             const s = Math.random();
@@ -2141,8 +2141,8 @@
           else ctx.lineTo(px, py);
         }
         const fl = theme.frost[b.c];
-        ctx.strokeStyle = `hsla(${fl[0]},${fl[1]}%,${Math.min(96, fl[2] + 2)}%,${(b.alpha * strokeA * Math.min(1.25, glowMul)).toFixed(3)})`;
-        ctx.lineWidth = (b.main ? 1.05 : 0.75) * baseW;
+        ctx.strokeStyle = `hsla(${fl[0]},${fl[1]}%,${Math.max(70, fl[2] - 4)}%,${(b.alpha * strokeA * Math.min(1.25, glowMul)).toFixed(3)})`;
+        ctx.lineWidth = (b.main ? 0.8 : 0.55) * baseW;
         ctx.stroke();
       }
     }
@@ -2188,8 +2188,8 @@
     }
 
     ctx.globalCompositeOperation = 'source-over';
-    drawOrnaments(t, cosP, sinP);
     drawRibbon(t, cosP, sinP);
+    drawOrnaments(t, cosP, sinP);
     drawFlash(t);
 
     if (t >= TL.starAt) {
@@ -2284,11 +2284,11 @@
     ctx.globalCompositeOperation = 'lighter';
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    const lw = clamp(U / 430, 0.8, 2.5);
+    const lw = clamp(U / 460, 0.72, 2.2);
     const passes = [
-      [lw * 8, rgba(theme.ribbonGlow, Math.min(0.22, 0.15 * gm))],
-      [lw * 3.2, rgba(theme.ribbonGlow, Math.min(0.55, 0.36 * gm))],
-      [lw * 1.35, rgba(theme.ribbon, 0.96)]
+      [lw * 6.5, rgba(theme.ribbonGlow, Math.min(0.15, 0.1 * gm))],
+      [lw * 2.6, rgba(theme.ribbonGlow, Math.min(0.42, 0.27 * gm))],
+      [lw * 1.05, rgba(theme.ribbon, 0.82)]
     ];
     for (const [wdt, col] of passes) {
       ctx.strokeStyle = col;
@@ -2307,14 +2307,14 @@
       const sx = ribbonScr[idx * 2];
       const sy = ribbonScr[idx * 2 + 1];
       if (sx === undefined) continue;
-      drawSprite(glow, sx, sy, lw * 30, 0.85);
-      drawSprite(sparkWhite, sx, sy, lw * 14, 0.9);
+      drawSprite(glow, sx, sy, lw * 24, 0.72);
+      drawSprite(sparkWhite, sx, sy, lw * 11, 0.8);
     }
     const step = 9;
     for (let i = 0; i < count; i += step) {
       const tw = Math.sin(t * 2.4 + i * 0.6);
       if (tw > 0.55) {
-        drawSprite(sparkWhite, ribbonScr[i * 2], ribbonScr[i * 2 + 1], lw * 9 * tw, 0.5 * tw);
+        drawSprite(sparkWhite, ribbonScr[i * 2], ribbonScr[i * 2 + 1], lw * 8 * tw, 0.38 * tw);
       }
     }
     ctx.globalAlpha = 1;
