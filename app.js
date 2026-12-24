@@ -57,6 +57,8 @@
     topperPrev: null,
     topperMixStart: -10,
     autoTopper: true,
+    selected: null,
+    hintShown: false,
     to: '',
     msg: ''
   };
@@ -405,11 +407,10 @@
   }
 
   const ORNAMENT_EMOJI = ['😊', '😄', '😘', '🥰', '😉', '🥳', '😋', '🤗', '😇', '😌', '😍', '🥹', '😆', '😜'];
-  const ornamentSprites = ORNAMENT_EMOJI.map((emo) => {
-    const S = 96;
-    const c = document.createElement('canvas');
-    c.width = c.height = S;
-    const g = c.getContext('2d');
+  const ORNAMENT_PICKER = ['😊', '😄', '😘', '🥰', '😉', '🥳', '😋', '🤗', '😇', '😌', '😍', '🥹', '😆', '😜', '🤩', '🥶', '🎅', '⛄', '🦌', '⭐', '❄️', '🎁', '🔔', '🍭'];
+  const EMOJI_FONT = '"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
+
+  function drawOrbBase(g, S) {
     const R = S * 0.4;
     const grd = g.createRadialGradient(S * 0.4, S * 0.32, R * 0.08, S * 0.5, S * 0.52, R * 1.2);
     grd.addColorStop(0, '#fff7dc');
@@ -423,6 +424,10 @@
     g.lineWidth = 1.6;
     g.strokeStyle = 'rgba(255,240,204,0.6)';
     g.stroke();
+  }
+
+  function drawOrbGloss(g, S) {
+    const R = S * 0.4;
     const hl = g.createRadialGradient(S * 0.33, S * 0.26, 0, S * 0.33, S * 0.26, R * 0.5);
     hl.addColorStop(0, 'rgba(255,255,255,0.6)');
     hl.addColorStop(1, 'rgba(255,255,255,0)');
@@ -430,12 +435,54 @@
     g.beginPath();
     g.arc(S * 0.35, S * 0.28, R * 0.44, 0, TAU);
     g.fill();
-    g.font = `${Math.round(S * 0.5)}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`;
+  }
+
+  function makeOrnamentSprite(emo) {
+    const S = 96;
+    const c = document.createElement('canvas');
+    c.width = c.height = S;
+    const g = c.getContext('2d');
+    drawOrbBase(g, S);
+    drawOrbGloss(g, S);
+    g.font = `${Math.round(S * 0.5)}px ${EMOJI_FONT}`;
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     g.fillText(emo, S / 2, S * 0.54);
     return c;
-  });
+  }
+
+  function makePhotoOrnamentSprite(img) {
+    const S = 96;
+    const c = document.createElement('canvas');
+    c.width = c.height = S;
+    const g = c.getContext('2d');
+    drawOrbBase(g, S);
+    const R = S * 0.37;
+    g.save();
+    g.beginPath();
+    g.arc(S / 2, S / 2, R, 0, TAU);
+    g.clip();
+    const iw = img.naturalWidth || img.width || 1;
+    const ih = img.naturalHeight || img.height || 1;
+    const side = Math.min(iw, ih);
+    const sx = (iw - side) / 2;
+    const sy = (ih - side) / 2;
+    g.drawImage(img, sx, sy, side, side, S / 2 - R, S / 2 - R, R * 2, R * 2);
+    g.restore();
+    g.lineWidth = 2.2;
+    g.strokeStyle = 'rgba(255,240,204,0.85)';
+    g.beginPath();
+    g.arc(S / 2, S / 2, R, 0, TAU);
+    g.stroke();
+    drawOrbGloss(g, S);
+    return c;
+  }
+
+  const ornSpriteCache = new Map();
+  function getOrnSprite(emoji) {
+    if (!ornSpriteCache.has(emoji)) ornSpriteCache.set(emoji, makeOrnamentSprite(emoji));
+    return ornSpriteCache.get(emoji);
+  }
 
   function makeNebula(scene) {
     const cw = 1024;
@@ -639,11 +686,14 @@
     for (let i = 0; i < ornCount; i++) {
       const y = 0.18 + (i / (ornCount - 1)) * 0.6 + rand(-0.025, 0.025);
       const a = i * 2.39996 + rand(-0.25, 0.25);
+      const emo = ORNAMENT_EMOJI[i % ORNAMENT_EMOJI.length];
       ornaments.push({
         r: Math.max(0.03, silR(y) * rand(0.86, 1.0) + 0.018),
         a,
         y,
-        spr: ornamentSprites[i % ornamentSprites.length],
+        emoji: emo,
+        spr: getOrnSprite(emo),
+        zoom: 1,
         size: rand(0.052, 0.068),
         appear: TL.ornStart + i * TL.ornStep,
         ph: rand(0, TAU)
@@ -738,6 +788,12 @@
   const albumBack = document.getElementById('albumBack');
   const albumClose = document.getElementById('albumClose');
   const toastEl = document.getElementById('toast');
+  const itemPanel = document.getElementById('itemPanel');
+  const ipPreview = document.getElementById('ipPreview');
+  const ipTitle = document.getElementById('ipTitle');
+  const ipSub = document.getElementById('ipSub');
+  const ipBody = document.getElementById('ipBody');
+  const ipClose = document.getElementById('ipClose');
 
   let codeEls = [];
   let wishEls = [];
@@ -747,6 +803,10 @@
   const domState = { title: false, reindeer: false, to: false, wishShown: [] };
   const fired = { open: false, star: false };
   let toastTimer = null;
+  let ornHits = [];
+  let topperHit = { x: 0, y: 0, r: 0 };
+  let selAnchor = null;
+  let topperZoom = 1;
 
   let booted = false;
 
@@ -772,11 +832,13 @@
       if (e.key === 'Escape') {
         if (!albumModal.hidden) closeAlbum();
         else if (!wishSheet.hidden) wishSheet.hidden = true;
+        else if (state.selected) deselectItem();
         else if (state.clean) toggleClean();
       }
     });
     nextSceneBtn.addEventListener('click', () => setScene((state.scene + 1) % SCENES.length));
     cleanExit.addEventListener('click', toggleClean);
+    ipClose.addEventListener('click', deselectItem);
     toLine.addEventListener('click', openWishSheet);
     wishEl.addEventListener('click', openWishSheet);
     cancelWish.addEventListener('click', () => {
@@ -905,9 +967,197 @@
 
   function openWishSheet() {
     if (!reindeerWrap.classList.contains('show') && time < TL.titleAt) return;
+    deselectItem();
     toInput.value = state.to;
     msgInput.value = state.msg;
     wishSheet.hidden = false;
+  }
+
+  const TOP_SYMBOL = { heart: '♡', star: '★', snow: '❄', moon: '☾', crown: '♛' };
+
+  function pickTarget(x, y) {
+    if (time < TL.starAt || state.clean) return null;
+    let best = null;
+    let bestD = Infinity;
+    for (let i = 0; i < ornHits.length; i++) {
+      const h = ornHits[i];
+      if (!h) continue;
+      const d = Math.hypot(x - h.x, y - h.y);
+      if (d <= h.r + 10 && d < bestD) {
+        bestD = d;
+        best = { type: 'orn', index: i };
+      }
+    }
+    if (best) return best;
+    if (topperHit.r > 0) {
+      const d = Math.hypot(x - topperHit.x, y - topperHit.y);
+      if (d <= topperHit.r + 10) return { type: 'topper' };
+    }
+    return null;
+  }
+
+  function selectOrnament(index, fallbackX, fallbackY) {
+    if (!ornaments[index]) return;
+    state.selected = { type: 'orn', index };
+    const h = ornHits[index];
+    selAnchor = { x: h ? h.x : fallbackX, y: h ? h.y : fallbackY, r: h ? h.r : 26 };
+    buildOrnPanel(index);
+    positionItemPanel();
+  }
+
+  function selectTopper(fallbackX, fallbackY) {
+    state.selected = { type: 'topper' };
+    const tp = topperScreen();
+    selAnchor = { x: tp.x || fallbackX, y: tp.y || fallbackY, r: Math.max(34, U * 0.1) };
+    buildTopperPanel();
+    positionItemPanel();
+  }
+
+  function deselectItem() {
+    if (!state.selected && itemPanel.hidden) return;
+    state.selected = null;
+    selAnchor = null;
+    itemPanel.hidden = true;
+  }
+
+  function setPreviewSprite(spr) {
+    ipPreview.innerHTML = '';
+    const cv = document.createElement('canvas');
+    cv.width = 112;
+    cv.height = 112;
+    const g = cv.getContext('2d');
+    g.drawImage(spr, 0, 0, 112, 112);
+    ipPreview.appendChild(cv);
+  }
+
+  function buildOrnPanel(index) {
+    const o = ornaments[index];
+    itemPanel.hidden = false;
+    ipTitle.textContent = '彩球';
+    ipSub.textContent = '换一个表情，或上传照片';
+    setPreviewSprite(o.spr);
+    ipBody.innerHTML = '';
+    const grid = document.createElement('div');
+    grid.className = 'emoji-grid';
+    for (const emo of ORNAMENT_PICKER) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'emoji-btn' + (o.emoji === emo ? ' on' : '');
+      b.textContent = emo;
+      b.setAttribute('aria-label', '表情 ' + emo);
+      b.addEventListener('click', () => {
+        if (!state.selected || state.selected.type !== 'orn') return;
+        const cur = ornaments[state.selected.index];
+        cur.emoji = emo;
+        cur.spr = getOrnSprite(emo);
+        setPreviewSprite(cur.spr);
+        grid.querySelectorAll('.emoji-btn').forEach((el) => el.classList.toggle('on', el.textContent === emo));
+        const h = ornHits[state.selected.index];
+        if (h) spawnSparks(h.x, h.y, 12, 0.7, [sparkWhite, sparkPink, sparkGold]);
+        positionItemPanel();
+      });
+      grid.appendChild(b);
+    }
+    ipBody.appendChild(grid);
+    const actions = document.createElement('div');
+    actions.className = 'ip-actions';
+    const upload = document.createElement('label');
+    upload.className = 'ip-upload';
+    upload.textContent = '上传照片';
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.addEventListener('change', () => {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          if (!state.selected || state.selected.type !== 'orn') return;
+          const cur = ornaments[state.selected.index];
+          cur.emoji = '';
+          cur.spr = makePhotoOrnamentSprite(img);
+          setPreviewSprite(cur.spr);
+          ipBody.querySelectorAll('.emoji-btn').forEach((el) => el.classList.remove('on'));
+          const h = ornHits[state.selected.index];
+          if (h) spawnSparks(h.x, h.y, 16, 0.8, [sparkWhite, sparkPink, sparkGold]);
+          toast('已换成你的照片');
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+    upload.appendChild(input);
+    const done = document.createElement('button');
+    done.type = 'button';
+    done.className = 'pill primary ip-done';
+    done.textContent = '完成';
+    done.addEventListener('click', deselectItem);
+    actions.appendChild(upload);
+    actions.appendChild(done);
+    ipBody.appendChild(actions);
+  }
+
+  function buildTopperPanel() {
+    itemPanel.hidden = false;
+    ipTitle.textContent = '顶饰';
+    ipSub.textContent = '选择树顶的装饰';
+    ipPreview.innerHTML = `<span class="ip-top-sym">${TOP_SYMBOL[state.topper] || '★'}</span>`;
+    ipBody.innerHTML = '';
+    const row = document.createElement('div');
+    row.className = 'topper-opts';
+    for (const [id, label] of TOPPERS) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'topper-opt' + (state.topper === id ? ' on' : '');
+      const parts = label.split(' ');
+      const sym = document.createElement('span');
+      sym.className = 'to-sym';
+      sym.textContent = parts[0];
+      const nm = document.createElement('span');
+      nm.className = 'to-nm';
+      nm.textContent = parts.slice(1).join(' ') || id;
+      b.appendChild(sym);
+      b.appendChild(nm);
+      b.addEventListener('click', () => {
+        setTopper(id);
+        refreshTopperPanel();
+        positionItemPanel();
+      });
+      row.appendChild(b);
+    }
+    ipBody.appendChild(row);
+    const actions = document.createElement('div');
+    actions.className = 'ip-actions';
+    const done = document.createElement('button');
+    done.type = 'button';
+    done.className = 'pill primary ip-done';
+    done.textContent = '完成';
+    done.addEventListener('click', deselectItem);
+    actions.appendChild(done);
+    ipBody.appendChild(actions);
+  }
+
+  function refreshTopperPanel() {
+    if (!state.selected || state.selected.type !== 'topper') return;
+    ipPreview.innerHTML = `<span class="ip-top-sym">${TOP_SYMBOL[state.topper] || '★'}</span>`;
+    ipBody.querySelectorAll('.topper-opt').forEach((el, i) => el.classList.toggle('on', TOPPERS[i][0] === state.topper));
+  }
+
+  function positionItemPanel() {
+    if (itemPanel.hidden || !selAnchor) return;
+    const pw = itemPanel.offsetWidth;
+    const ph = itemPanel.offsetHeight;
+    if (!pw || !ph) return;
+    const dockTop = dockRow.getBoundingClientRect().top;
+    const limit = (portrait ? dockTop : H) - 10;
+    const left = clamp(selAnchor.x - pw / 2, 8, Math.max(8, W - pw - 8));
+    let top = selAnchor.y + selAnchor.r * 1.9 + 12;
+    if (top + ph > limit) top = selAnchor.y - selAnchor.r * 1.9 - ph - 12;
+    if (top < 8) top = Math.max(8, limit - ph);
+    itemPanel.style.left = left + 'px';
+    itemPanel.style.top = top + 'px';
   }
 
   function saveWishHandler() {
@@ -962,11 +1212,11 @@
     }
   }
 
-  function toast(text) {
+  function toast(text, ms) {
     toastEl.textContent = text;
     toastEl.classList.add('show');
     if (toastTimer) clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), ms || 2200);
   }
 
   function applyCodeVisibility() {
@@ -1009,6 +1259,7 @@
     }
     buildAmbient();
     cacheReindeer();
+    if (state.selected) positionItemPanel();
   }
 
   function cacheReindeer() {
@@ -1051,6 +1302,7 @@
     }
     if (!silent) state.autoTopper = false;
     buildChips();
+    if (state.selected && state.selected.type === 'topper') refreshTopperPanel();
   }
 
   function selectTrack(i) {
@@ -1071,6 +1323,7 @@
 
   function toggleClean() {
     state.clean = !state.clean;
+    if (state.clean) deselectItem();
     document.body.classList.toggle('clean', state.clean);
     cleanExit.hidden = !state.clean;
     updateButtons();
@@ -1079,6 +1332,7 @@
   function replay() {
     time = 0;
     state.paused = false;
+    deselectItem();
     state.clean = false;
     document.body.classList.remove('clean');
     cleanExit.hidden = true;
@@ -1175,6 +1429,7 @@
   }
 
   function openAlbum() {
+    deselectItem();
     albumGrid.hidden = false;
     albumFocus.hidden = true;
     albumModal.hidden = false;
@@ -1938,6 +2193,8 @@
 
     if (t >= TL.starAt) {
       drawTopper(t, cosP, sinP);
+    } else {
+      topperHit.r = 0;
     }
     drawTrail(t);
     ctx.globalCompositeOperation = 'source-over';
@@ -1946,10 +2203,15 @@
 
   function drawOrnaments(t, cosP, sinP) {
     if (!ornaments.length) return;
+    if (ornHits.length !== ornaments.length) ornHits = ornaments.map(() => null);
     const list = [];
-    for (const o of ornaments) {
+    for (let oi = 0; oi < ornaments.length; oi++) {
+      const o = ornaments[oi];
       const age = (t - o.appear) / 0.55;
-      if (age <= 0) continue;
+      if (age <= 0) {
+        ornHits[oi] = null;
+        continue;
+      }
       const pop = age >= 1 ? 1 : easeOutBack(age);
       const alpha = clamp(age * 2.4, 0, 1);
       const th = o.a + yaw;
@@ -1959,17 +2221,40 @@
       const y2 = wy * cosP - z * sinP;
       const z2 = wy * sinP + z * cosP;
       const s = FOC / (DIST - z2);
-      list.push({ o, px: cx + x * s * U, py: cy - y2 * s * U, s, z: z2, pop, alpha });
+      const px = cx + x * s * U;
+      const py = cy - y2 * s * U;
+      const sz = o.size * s * U * pop * o.zoom * (1 + 0.02 * Math.sin(t * 1.6 + o.ph));
+      ornHits[oi] = { x: px, y: py, r: Math.max(16, sz * 0.58) };
+      const isSel = state.selected && state.selected.type === 'orn' && state.selected.index === oi;
+      list.push({ o, oi, px, py, s, z: isSel ? 999 : z2, pop, alpha, sz, isSel });
     }
     list.sort((a, b) => a.z - b.z);
     const gm = fxGlow();
     for (const it of list) {
       const depthA = 0.54 + 0.46 * clamp((it.z + 0.34) / 0.68, 0, 1);
-      const sz = it.o.size * it.s * U * it.pop * (1 + 0.02 * Math.sin(t * 1.6 + it.o.ph));
       ctx.globalCompositeOperation = 'lighter';
-      drawSprite(glowWhite, it.px, it.py, sz * 2.4, clamp(0.34 * it.alpha * depthA * gm, 0, 1));
+      drawSprite(glowWhite, it.px, it.py, it.sz * (it.isSel ? 3.4 : 2.4), clamp(0.34 * it.alpha * depthA * gm * (it.isSel ? 1.6 : 1), 0, 1));
+      if (it.isSel) {
+        const ringR = it.sz * 0.72;
+        ctx.save();
+        ctx.translate(it.px, it.py);
+        ctx.rotate(t * 0.6);
+        for (const [wdt, al] of [[Math.max(6, it.sz * 0.16), 0.22], [Math.max(1.5, it.sz * 0.045), 0.85]]) {
+          ctx.strokeStyle = `rgba(255,205,240,${al})`;
+          ctx.lineWidth = wdt;
+          ctx.beginPath();
+          ctx.arc(0, 0, ringR, 0, TAU);
+          ctx.stroke();
+        }
+        ctx.restore();
+        for (let k = 0; k < 8; k++) {
+          const ang = t * 1.4 + (k * TAU) / 8;
+          const rr = ringR * (1.1 + 0.06 * Math.sin(t * 3 + k));
+          drawSprite(k % 2 ? sparkWhite : sparkPink, it.px + Math.cos(ang) * rr, it.py + Math.sin(ang) * rr, Math.max(8, it.sz * 0.34), 0.88 * it.alpha);
+        }
+      }
       ctx.globalCompositeOperation = 'source-over';
-      drawSprite(it.o.spr, it.px, it.py, sz, it.alpha * depthA);
+      drawSprite(it.o.spr, it.px, it.py, it.sz, it.alpha * (it.isSel ? 1 : depthA));
     }
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
@@ -2234,8 +2519,12 @@
     const tp = topperScreen();
     const appear = easeOutBack(clamp((t - TL.starAt) / 0.75, 0, 1));
     const alphaIn = clamp((t - TL.starAt) / 0.35, 0, 1);
-    if (alphaIn <= 0) return;
-    const R = U * 0.062 * (0.55 + 0.45 * appear);
+    if (alphaIn <= 0) {
+      topperHit.r = 0;
+      return;
+    }
+    const R = U * 0.062 * (0.55 + 0.45 * appear) * topperZoom;
+    topperHit = { x: tp.x, y: tp.y, r: Math.max(26, R * 1.5) };
     const mix = clamp((t - state.topperMixStart) / 0.65, 0, 1);
     if (state.topperPrev && mix < 1) {
       const prevR = R * (1 + 0.12 * mix);
@@ -2243,6 +2532,29 @@
     }
     const curR = R * (state.topperPrev && mix < 1 ? 0.82 + 0.18 * mix : 1);
     drawTopperShape(state.topper, tp.x, tp.y, curR, t, alphaIn * (state.topperPrev && mix < 1 ? mix : 1));
+    if (state.selected && state.selected.type === 'topper') {
+      const ringR = R * 1.62;
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.save();
+      ctx.translate(tp.x, tp.y);
+      ctx.rotate(-t * 0.45);
+      ctx.setLineDash([ringR * 0.5, ringR * 0.34]);
+      for (const [wdt, al] of [[Math.max(6, R * 0.16), 0.2], [Math.max(1.6, R * 0.045), 0.8]]) {
+        ctx.strokeStyle = `rgba(255,205,240,${al * alphaIn})`;
+        ctx.lineWidth = wdt;
+        ctx.beginPath();
+        ctx.arc(0, 0, ringR, 0, TAU);
+        ctx.stroke();
+      }
+      ctx.restore();
+      ctx.setLineDash([]);
+      for (let k = 0; k < 6; k++) {
+        const ang = t * 1.1 + (k * TAU) / 6;
+        drawSprite(k % 2 ? sparkWhite : sparkPink, tp.x + Math.cos(ang) * ringR, tp.y + Math.sin(ang) * ringR * 0.9, Math.max(9, R * 0.36), 0.8 * alphaIn);
+      }
+    }
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
   }
 
   function drawTrail(t) {
@@ -2395,6 +2707,10 @@
       const tp = topperScreen();
       burstAt(tp.x, tp.y, 30, 0.95, [sparkPink, sparkWhite, sparkViolet]);
     }
+    if (t >= TL.heartAt + 1.3 && !state.hintShown) {
+      state.hintShown = true;
+      toast('轻触树上的彩球或顶饰，可放大并更换', 3200);
+    }
   }
 
   function update(dt) {
@@ -2402,6 +2718,14 @@
     const autoSpin = time < TL.titleAt ? 0.035 : 0.05;
     yaw += (autoSpin + yawVel) * dt;
     yawVel *= Math.exp(-dt * 1.8);
+    const ez = 1 - Math.exp(-dt * 9);
+    for (let i = 0; i < ornaments.length; i++) {
+      const o = ornaments[i];
+      const want = state.selected && state.selected.type === 'orn' && state.selected.index === i ? 2.15 : 1;
+      o.zoom += (want - o.zoom) * ez;
+    }
+    const wantTop = state.selected && state.selected.type === 'topper' ? 1.38 : 1;
+    topperZoom += (wantTop - topperZoom) * ez;
     updateSparks(dt);
     updateSnow(dt);
     updateShooting(dt);
@@ -2434,7 +2758,13 @@
       }
     });
     canvas.addEventListener('pointermove', (e) => {
-      if (!drag || e.pointerId !== drag.id) return;
+      if (!drag) {
+        if (e.pointerType === 'mouse') {
+          canvas.style.cursor = pickTarget(e.clientX, e.clientY) ? 'pointer' : 'default';
+        }
+        return;
+      }
+      if (e.pointerId !== drag.id) return;
       const dx = e.clientX - drag.lx;
       const dy = e.clientY - drag.ly;
       drag.lx = e.clientX;
@@ -2452,8 +2782,16 @@
       const d = drag;
       drag = null;
       if (!cancelled && d.moved < 9 && performance.now() - d.t < 380) {
-        spawnSparks(e.clientX, e.clientY, mobile ? 14 : 20, 0.7, [sparkWhite, sparkPink, sparkViolet, sparkGold]);
-        Music.chime();
+        const hit = pickTarget(e.clientX, e.clientY);
+        if (hit) {
+          if (hit.type === 'orn') selectOrnament(hit.index, e.clientX, e.clientY);
+          else selectTopper(e.clientX, e.clientY);
+          Music.chime();
+        } else {
+          if (state.selected) deselectItem();
+          spawnSparks(e.clientX, e.clientY, mobile ? 14 : 20, 0.7, [sparkWhite, sparkPink, sparkViolet, sparkGold]);
+          Music.chime();
+        }
       }
     };
     canvas.addEventListener('pointerup', (e) => end(e, false));
@@ -2463,6 +2801,13 @@
   document.addEventListener('visibilitychange', () => {
     last = performance.now();
   });
+
+  window.__xmas = {
+    hits: () => ({ orns: ornHits, top: topperHit }),
+    state,
+    selectOrnament,
+    selectTopper
+  };
 
   DocumentReady();
 })();
