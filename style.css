@@ -643,9 +643,9 @@ body.clean .side * {
 .item-panel {
   position: fixed;
   z-index: 26;
-  width: min(86vw, 336px);
-  padding: 12px;
-  border-radius: 18px;
+  width: min(82vw, 282px);
+  padding: 9px 10px 10px;
+  border-radius: 15px;
   border: 1px solid rgba(255, 190, 235, 0.28);
   background: rgba(15, 10, 34, 0.92);
   backdrop-filter: blur(16px);
@@ -673,15 +673,15 @@ body.clean .side * {
 .ip-head {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .ip-preview {
   flex: 0 0 auto;
   display: grid;
   place-items: center;
-  width: 52px;
-  height: 52px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
   overflow: hidden;
   border: 1px solid rgba(255, 200, 240, 0.3);
@@ -696,7 +696,7 @@ body.clean .side * {
 }
 
 .ip-preview .ip-top-sym {
-  font-size: 28px;
+  font-size: 22px;
   color: #ffd9f4;
   text-shadow: 0 0 12px rgba(255, 140, 220, 0.8);
 }
@@ -710,40 +710,40 @@ body.clean .side * {
 }
 
 .ip-titles strong {
-  font-size: 14px;
+  font-size: 13px;
   letter-spacing: 0.12em;
   color: #ffe6f8;
 }
 
 .ip-titles span {
-  font-size: 11px;
-  letter-spacing: 0.05em;
+  font-size: 10px;
+  letter-spacing: 0.04em;
   color: rgba(255, 215, 240, 0.62);
 }
 
 .ip-close {
   flex: 0 0 auto;
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
   padding: 0;
   border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, 0.18);
   background: rgba(255, 255, 255, 0.06);
   color: #ffe6f8;
   font: inherit;
-  font-size: 15px;
+  font-size: 13px;
   line-height: 1;
   cursor: pointer;
 }
 
 .ip-body {
-  margin-top: 11px;
+  margin-top: 8px;
 }
 
 .emoji-grid {
   display: grid;
   grid-template-columns: repeat(8, 1fr);
-  gap: 4px;
+  gap: 3px;
 }
 
 .emoji-btn {
@@ -751,10 +751,10 @@ body.clean .side * {
   display: grid;
   place-items: center;
   padding: 0;
-  border-radius: 9px;
+  border-radius: 7px;
   border: 1px solid transparent;
   background: rgba(255, 255, 255, 0.05);
-  font-size: 18px;
+  font-size: 15px;
   line-height: 1;
   cursor: pointer;
   transition: transform 0.12s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
@@ -774,16 +774,16 @@ body.clean .side * {
 .topper-opts {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 6px;
+  gap: 4px;
 }
 
 .topper-opt {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  padding: 8px 2px 6px;
-  border-radius: 12px;
+  gap: 2px;
+  padding: 6px 1px 5px;
+  border-radius: 10px;
   border: 1px solid rgba(255, 255, 255, 0.1);
   background: rgba(255, 255, 255, 0.05);
   color: #ecdcff;
@@ -798,15 +798,15 @@ body.clean .side * {
 }
 
 .topper-opt .to-sym {
-  font-size: 20px;
+  font-size: 17px;
   line-height: 1;
   color: #ffd9f4;
   text-shadow: 0 0 10px rgba(255, 140, 220, 0.7);
 }
 
 .topper-opt .to-nm {
-  font-size: 10.5px;
-  letter-spacing: 0.04em;
+  font-size: 9.5px;
+  letter-spacing: 0.02em;
   white-space: nowrap;
 }
 
@@ -818,8 +818,8 @@ body.clean .side * {
 
 .ip-actions {
   display: flex;
-  gap: 8px;
-  margin-top: 10px;
+  gap: 6px;
+  margin-top: 8px;
 }
 
 .ip-upload {
@@ -827,13 +827,13 @@ body.clean .side * {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 9px 14px;
+  padding: 7px 11px;
   border-radius: 999px;
   border: 1px solid rgba(255, 190, 235, 0.3);
   background: rgba(255, 255, 255, 0.06);
   color: #ffe6f8;
-  font-size: 12px;
-  letter-spacing: 0.08em;
+  font-size: 11px;
+  letter-spacing: 0.06em;
   cursor: pointer;
   transition: background 0.2s ease, border-color 0.2s ease;
 }
@@ -849,8 +849,8 @@ body.clean .side * {
 
 .ip-done {
   flex: 1 1 auto;
-  padding: 9px 12px;
-  font-size: 12px;
+  padding: 7px 10px;
+  font-size: 11px;
 }
 
 .modal {
@@ -1205,11 +1205,11 @@ body.clean .side * {
   }
 
   .item-panel {
-    width: min(90vw, 336px);
-    padding: 11px;
+    width: min(84vw, 282px);
+    padding: 9px 10px 10px;
   }
 
   .emoji-btn {
-    font-size: 17px;
+    font-size: 15px;
   }
 }
