@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#040814" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="一棵会发光的电子圣诞树，拖动旋转，轻触绽放烟花，写下你的专属祝福。" />
+  <title>圣诞快乐 · Merry Christmas</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <header class="hero">
+    <p class="eyebrow" id="toLine">To · 特别的你</p>
+    <h1 class="title">Merry Christmas</h1>
+    <p class="subtitle">圣诞快乐</p>
+    <p class="message" id="message">愿所有的美好与温柔，都在这个冬天如约而至。</p>
+  </header>
+
+  <div class="hint" id="hint">拖动旋转 · 轻触放烟花</div>
+
+  <div class="controls">
+    <button class="pill" id="musicBtn" type="button" aria-pressed="false">♪ 音乐</button>
+    <button class="pill" id="wishBtn" type="button">写祝福</button>
+    <button class="pill" id="shareBtn" type="button">分享</button>
+  </div>
+
+  <section class="sheet" id="sheet" hidden aria-label="写祝福">
+    <h2>写下你的圣诞祝福</h2>
+    <label for="toInput">送给谁</label>
+    <input id="toInput" maxlength="20" placeholder="例如：特别的你" autocomplete="off" />
+    <label for="msgInput">祝福语</label>
+    <textarea id="msgInput" maxlength="90" placeholder="例如：愿你被这个世界温柔以待，平安喜乐。"></textarea>
+    <div class="sheet-actions">
+      <button class="pill" id="cancelWish" type="button">取消</button>
+      <button class="pill primary" id="saveWish" type="button">保存祝福</button>
+    </div>
+  </section>
+
+  <div class="intro" id="intro" role="button" tabindex="0" aria-label="轻触开启圣诞夜">
+    <p class="intro-eyebrow">25 · 12 · 2026</p>
+    <p class="intro-title">Merry Christmas</p>
+    <p class="intro-sub">一封会发光的圣诞祝福</p>
+    <div class="intro-btn">轻触开启</div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
