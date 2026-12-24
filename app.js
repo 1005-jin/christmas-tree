@@ -694,7 +694,7 @@
         emoji: emo,
         spr: getOrnSprite(emo),
         zoom: 1,
-        size: rand(0.052, 0.068),
+        size: rand(0.058, 0.076),
         appear: TL.ornStart + i * TL.ornStep,
         ph: rand(0, TAU)
       });
@@ -1152,7 +1152,7 @@
     if (!pw || !ph) return;
     const dockTop = dockRow.getBoundingClientRect().top;
     const limit = (portrait ? dockTop : H) - 10;
-    const gap = state.selected && state.selected.type === 'orn' ? 3.2 : 1.95;
+    const gap = state.selected && state.selected.type === 'orn' ? 4.35 : 1.95;
     const left = clamp(selAnchor.x - pw / 2, 8, Math.max(8, W - pw - 8));
     let top = selAnchor.y + selAnchor.r * gap + 12;
     if (top + ph > limit) top = selAnchor.y - selAnchor.r * gap - ph - 12;
@@ -2722,7 +2722,7 @@
     const ez = 1 - Math.exp(-dt * 9);
     for (let i = 0; i < ornaments.length; i++) {
       const o = ornaments[i];
-      const want = state.selected && state.selected.type === 'orn' && state.selected.index === i ? 3.0 : 1;
+      const want = state.selected && state.selected.type === 'orn' && state.selected.index === i ? 4.2 : 1;
       o.zoom += (want - o.zoom) * ez;
     }
     const wantTop = state.selected && state.selected.type === 'topper' ? 1.9 : 1;
